@@ -1,0 +1,6 @@
+[Wallet]
+Close When Idle=false
+First Use=false
+Launch Manager=false
+Leave Manager Open=false
+Prompt on Open=false

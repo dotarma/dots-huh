@@ -1,0 +1,6 @@
+partial alphanumeric_keys
+xkb_symbols "evdev" {
+    include "%S/inet(evdev)"
+    replace key <FK23> { [ XF86TouchpadOff, F23 ], type[Group1] = "PC_SHIFT_SUPER_LEVEL2" };
+    replace key <I591> { [ F23 ] };
+};

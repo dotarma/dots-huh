@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Unified wallpaper switcher for KDE Plasma 6.8 + Lock Screen + Material You + AyuGram theme
+set -euo pipefail
+
+IMG="${1:-}"
+
+if [[ -z "$IMG" ]]; then
+  if command -v fzf >/dev/null 2>&1; then
+    IMG=$(find "$HOME/Pictures" -maxdepth 3 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null \
+      | sort | fzf --prompt="Chọn hình nền ❯ " --height=50% --layout=reverse --border=rounded || true)
+  fi
+  if [[ -z "$IMG" ]]; then
+    echo "Cách dùng: setwall <đường_dẫn_ảnh>"
+    echo "Hoặc chạy 'setwall' không tham số để chọn ảnh từ ~/Pictures bằng fzf."
+    exit 1
+  fi
+fi
+
+if [[ ! -f "$IMG" ]]; then
+  echo "Không tìm thấy file: $IMG" >&2
+  exit 1
+fi
+
+ABS_IMG="$(realpath "$IMG")"
+
+echo "-> Đổi hình nền Desktop..."
+plasma-apply-wallpaperimage "$ABS_IMG"
+
+echo "-> Đồng bộ hình nền Lock Screen..."
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$ABS_IMG"
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key FillMode 2
+
+echo "-> Cập nhật Material You (Plasma, GTK, Konsole, AyuGram)..."
+systemctl --user restart kde-material-you-colors.service
+
+echo "Xong! Hình nền mới: $ABS_IMG"

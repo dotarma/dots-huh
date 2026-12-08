@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Copilot Rick Roll
+Comment=Opens Never Gonna Give You Up on YouTube when pressing the Copilot key
+Exec=/home/arma/.local/bin/copilot-rickroll
+Icon=audio-x-generic
+Categories=Utility;
+NoDisplay=true
+Terminal=false
+StartupNotify=false

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Impulse Material 3 Launcher
+Comment=Material 3 Application Opener for Tiling Mode (illogical-impulse style)
+Exec=/home/arma/.local/bin/impulse-launcher --toggle
+Icon=system-search
+Categories=Utility;
+NoDisplay=true
+StartupWMClass=impulse-launcher
+Terminal=false
+StartupNotify=false

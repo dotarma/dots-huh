@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""Material 3 Application Opener inspired by end-4 illogical-impulse for KDE Plasma 6."""
+
+import configparser
+import glob
+import json
+import math
+import os
+import shlex
+import socket
+import subprocess
+import sys
+import threading
+
+from PySide6.QtCore import Qt, QSize, QTimer, Signal, QObject
+from PySide6.QtGui import QColor, QFont, QIcon, QKeyEvent, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import (
+    QApplication,
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR", f"/tmp/runtime-{os.getuid()}")
+SOCK_PATH = os.path.join(RUNTIME_DIR, "impulse-launcher.sock")
+HISTORY_PATH = os.path.expanduser("~/.cache/impulse-launcher-history.json")
+COLORS_PATH = os.path.expanduser("~/.local/share/color-schemes/MaterialYouDark.colors")
+
+
+def parse_kde_color(raw: str, fallback: str) -> tuple[int, int, int]:
+    s = (raw or fallback).strip()
+    if s.startswith("#") and len(s) >= 7:
+        return int(s[1:3], 16), int(s[3:5], 16), int(s[5:7], 16)
+    try:
+        parts = [int(x.strip()) for x in s.split(",")[:3]]
+        return parts[0], parts[1], parts[2]
+    except Exception:
+        return parse_kde_color(fallback, "#1b1620")
+
+
+def mix(c1, c2, t: float):
+    return (
+        max(0, min(255, int(c1[0] * (1 - t) + c2[0] * t))),
+        max(0, min(255, int(c1[1] * (1 - t) + c2[1] * t))),
+        max(0, min(255, int(c1[2] * (1 - t) + c2[2] * t))),
+    )
+
+
+def rgba(c, a: float) -> str:
+    return f"rgba({c[0]}, {c[1]}, {c[2]}, {a:.2f})"
+
+
+def hx(c) -> str:
+    return f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
+
+
+def load_m3_palette() -> dict:
+    cfg = configparser.ConfigParser(interpolation=None)
+    if os.path.exists(COLORS_PATH):
+        cfg.read(COLORS_PATH, encoding="utf-8")
+
+    surface = parse_kde_color(cfg.get("Colors:Window", "BackgroundNormal", fallback="#1b1620"), "#1b1620")
+    surface_low = parse_kde_color(cfg.get("Colors:View", "BackgroundNormal", fallback="#130f17"), "#130f17")
+    surface_high = parse_kde_color(cfg.get("Colors:Button", "BackgroundNormal", fallback="#27202e"), "#27202e")
+    on_surface = parse_kde_color(cfg.get("Colors:View", "ForegroundNormal", fallback="#f0e0f5"), "#f0e0f5")
+    on_surface_var = parse_kde_color(cfg.get("Colors:View", "ForegroundInactive", fallback="#9a8ca0"), "#9a8ca0")
+    primary = parse_kde_color(cfg.get("Colors:Selection", "BackgroundNormal", fallback="#e2b6ff"), "#e2b6ff")
+    on_primary = parse_kde_color(cfg.get("Colors:Selection", "ForegroundNormal", fallback="#16111c"), "#16111c")
+
+    primary_container = mix(surface, primary, 0.28)
+    outline = mix(surface, on_surface, 0.14)
+    return {
+        "surface": surface,
+        "surface_low": surface_low,
+        "surface_high": surface_high,
+        "on_surface": on_surface,
+        "on_surface_var": on_surface_var,
+        "primary": primary,
+        "on_primary": on_primary,
+        "primary_container": primary_container,
+        "outline": outline,
+    }
+
+
+def load_history() -> dict:
+    try:
+        with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_history(hist: dict) -> None:
+    try:
+        os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
+        with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+            json.dump(hist, f)
+    except Exception:
+        pass
+
+
+def scan_desktop_apps() -> list[dict]:
+    dirs = [
+        os.path.expanduser("~/.local/share/applications"),
+        os.path.expanduser("~/.local/share/flatpak/exports/share/applications"),
+        "/var/lib/flatpak/exports/share/applications",
+        "/usr/local/share/applications",
+        "/usr/share/applications",
+    ]
+    seen_ids = set()
+    apps = []
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for path in sorted(glob.glob(os.path.join(d, "*.desktop"))):
+            desktop_id = os.path.basename(path)
+            if desktop_id in seen_ids:
+                continue
+            seen_ids.add(desktop_id)
+            cp = configparser.ConfigParser(interpolation=None)
+            try:
+                cp.read(path, encoding="utf-8")
+            except Exception:
+                continue
+            if "Desktop Entry" not in cp:
+                continue
+            de = cp["Desktop Entry"]
+            if de.get("Type", "") != "Application":
+                continue
+            if de.get("NoDisplay", "false").lower() == "true":
+                continue
+            if de.get("Hidden", "false").lower() == "true":
+                continue
+            name = de.get("Name", "").strip()
+            exec_cmd = de.get("Exec", "").strip()
+            if not name or not exec_cmd:
+                continue
+            comment = de.get("GenericName", "") or de.get("Comment", "")
+            keywords = de.get("Keywords", "")
+            icon = de.get("Icon", "application-x-executable")
+            terminal = de.get("Terminal", "false").lower() == "true"
+            apps.append({
+                "id": desktop_id,
+                "name": name,
+                "comment": comment.strip(),
+                "keywords": keywords.lower(),
+                "icon": icon,
+                "exec": exec_cmd,
+                "terminal": terminal,
+                "search": f"{name} {comment} {keywords} {desktop_id}".lower(),
+            })
+    return apps
+
+
+def clean_exec(exec_str: str) -> list[str]:
+    parts = shlex.split(exec_str)
+    return [p for p in parts if not (p.startswith("%") and len(p) == 2)]
+
+
+def fuzzy_score(query: str, app: dict, hist_count: int) -> int:
+    if not query:
+        return 1000 + hist_count * 50
+    q = query.lower()
+    name_l = app["name"].lower()
+    if name_l == q:
+        return 5000 + hist_count * 10
+    if name_l.startswith(q):
+        return 3500 - len(name_l) + hist_count * 15
+    if q in name_l:
+        return 2500 - name_l.index(q) * 5 + hist_count * 10
+    if q in app["search"]:
+        return 1500 + hist_count * 5
+    # Subsequence fuzzy match on name
+    idx = 0
+    for ch in name_l:
+        if idx < len(q) and ch == q[idx]:
+            idx += 1
+    if idx == len(q):
+        return 900 - len(name_l) + hist_count * 5
+    return -1
+
+
+def safe_eval_math(expr: str):
+    allowed = {
+        k: getattr(math, k)
+        for k in ("sqrt", "sin", "cos", "tan", "log", "log10", "pow", "pi", "e", "ceil", "floor", "abs" if hasattr(math, "abs") else "fabs")
+        if hasattr(math, k)
+    }
+    allowed["abs"] = abs
+    allowed["round"] = round
+    try:
+        res = eval(expr, {"__builtins__": {}}, allowed)
+        if isinstance(res, (int, float)):
+            if isinstance(res, float) and res.is_integer():
+                return str(int(res))
+            return f"{res:.6g}" if isinstance(res, float) else str(res)
+    except Exception:
+        return None
+    return None
+
+
+class SocketBridge(QObject):
+    toggle_requested = Signal()
+    show_requested = Signal()
+    hide_requested = Signal()
+
+
+class M3AppRow(QWidget):
+    def __init__(self, title: str, subtitle: str, icon: QIcon, pal: dict, selected: bool = False):
+        super().__init__()
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(14, 7, 14, 7)
+        layout.setSpacing(12)
+
+        icon_lbl = QLabel()
+        icon_lbl.setFixedSize(32, 32)
+        icon_lbl.setPixmap(icon.pixmap(QSize(32, 32)))
+        layout.addWidget(icon_lbl)
+
+        text_box = QVBoxLayout()
+        text_box.setContentsMargins(0, 0, 0, 0)
+        text_box.setSpacing(1)
+
+        title_lbl = QLabel(title)
+        title_font = QFont("Nunito", 10)
+        title_font.setWeight(QFont.DemiBold)
+        title_lbl.setFont(title_font)
+        title_color = hx(pal["primary"]) if selected else hx(pal["on_surface"])
+        title_lbl.setStyleSheet(f"color: {title_color}; background: transparent;")
+        text_box.addWidget(title_lbl)
+
+        if subtitle:
+            sub_lbl = QLabel(subtitle)
+            sub_font = QFont("Nunito", 8)
+            sub_lbl.setFont(sub_font)
+            sub_lbl.setStyleSheet(f"color: {hx(pal['on_surface_var'])}; background: transparent;")
+            sub_lbl.setMaximumWidth(450)
+            text_box.addWidget(sub_lbl)
+
+        layout.addLayout(text_box, 1)
+
+
+class ImpulseLauncher(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("impulse-launcher")
+        self.setWindowTitle("Impulse Launcher")
+        self.setWindowFlags(
+            Qt.FramelessWindowHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.Dialog
+        )
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFixedWidth(580)
+
+        self.pal = load_m3_palette()
+        self.apps = scan_desktop_apps()
+        self.history = load_history()
+        self.icon_cache: dict[str, QIcon] = {}
+        self.current_entries: list[dict] = []
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(16, 16, 16, 16)
+        outer.setSpacing(10)
+
+        # Material 3 Pill Search Bar
+        self.search_box = QWidget()
+        self.search_box.setFixedHeight(50)
+        sb_layout = QHBoxLayout(self.search_box)
+        sb_layout.setContentsMargins(16, 0, 14, 0)
+        sb_layout.setSpacing(10)
+
+        self.search_icon = QLabel("󰍉")
+        self.search_icon.setFont(QFont("Maple Mono NF", 13))
+        sb_layout.addWidget(self.search_icon)
+
+        self.input = QLineEdit()
+        self.input.setPlaceholderText("Search apps, =calc, >cmd...")
+        self.input.setFont(QFont("Nunito", 11))
+        self.input.setFrame(False)
+        self.input.textChanged.connect(self.update_results)
+        self.input.installEventFilter(self)
+        sb_layout.addWidget(self.input, 1)
+
+        self.badge = QLabel("M3")
+        badge_font = QFont("Nunito", 8)
+        badge_font.setWeight(QFont.Bold)
+        self.badge.setFont(badge_font)
+        self.badge.setAlignment(Qt.AlignCenter)
+        self.badge.setFixedHeight(22)
+        sb_layout.addWidget(self.badge)
+
+        outer.addWidget(self.search_box)
+
+        # Results list
+        self.list_widget = QListWidget()
+        self.list_widget.setFrameShape(QListWidget.NoFrame)
+        self.list_widget.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list_widget.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.list_widget.setSpacing(3)
+        self.list_widget.setFocusPolicy(Qt.NoFocus)
+        self.list_widget.itemClicked.connect(lambda _: self.launch_selected())
+        self.list_widget.currentRowChanged.connect(self._refresh_row_styles)
+        outer.addWidget(self.list_widget, 1)
+
+        self.apply_theme()
+        self.update_results("")
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        rect = self.rect().adjusted(1, 1, -1, -1)
+        path = QPainterPath()
+        path.addRoundedRect(rect, 24, 24)
+        s = self.pal["surface"]
+        painter.fillPath(path, QColor(s[0], s[1], s[2], 232))
+        o = self.pal["outline"]
+        painter.setPen(QPen(QColor(o[0], o[1], o[2], 140), 1))
+        painter.drawPath(path)
+
+    def apply_theme(self):
+        self.pal = load_m3_palette()
+        p = self.pal
+        self.search_box.setStyleSheet(f"""
+            QWidget {{
+                background-color: {rgba(p['surface_high'], 0.92)};
+                border-radius: 25px;
+                border: 1px solid {rgba(p['outline'], 0.65)};
+            }}
+        """)
+        self.search_icon.setStyleSheet(f"color: {hx(p['primary'])}; background: transparent; border: none;")
+        self.input.setStyleSheet(f"""
+            QLineEdit {{
+                color: {hx(p['on_surface'])};
+                background: transparent;
+                border: none;
+                selection-background-color: {hx(p['primary'])};
+                selection-color: {hx(p['on_primary'])};
+            }}
+        """)
+        self.badge.setStyleSheet(f"""
+            QLabel {{
+                color: {hx(p['on_primary'])};
+                background-color: {hx(p['primary'])};
+                border-radius: 11px;
+                padding: 0 9px;
+                border: none;
+            }}
+        """)
+        self.list_widget.setStyleSheet(f"""
+            QListWidget {{
+                background: transparent;
+                outline: none;
+            }}
+            QListWidget::item {{
+                background: transparent;
+                border-radius: 16px;
+                padding: 0px;
+            }}
+            QListWidget::item:selected {{
+                background-color: {rgba(p['primary_container'], 0.92)};
+            }}
+            QListWidget::item:hover:!selected {{
+                background-color: {rgba(p['surface_high'], 0.55)};
+            }}
+            QScrollBar:vertical {{
+                width: 5px;
+                background: transparent;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {rgba(p['on_surface_var'], 0.35)};
+                border-radius: 2px;
+            }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+                height: 0px;
+            }}
+        """)
+        self.update()
+
+    def get_icon(self, icon_name: str) -> QIcon:
+        if icon_name in self.icon_cache:
+            return self.icon_cache[icon_name]
+        if os.path.isabs(icon_name) and os.path.exists(icon_name):
+            ic = QIcon(icon_name)
+        else:
+            ic = QIcon.fromTheme(icon_name)
+            if ic.isNull():
+                ic = QIcon.fromTheme("application-x-executable")
+        self.icon_cache[icon_name] = ic
+        return ic
+
+    def update_results(self, text: str):
+        q = text.strip()
+        self.list_widget.clear()
+        self.current_entries = []
+
+        if q.startswith("=") and len(q) > 1:
+            ans = safe_eval_math(q[1:].strip())
+            if ans is not None:
+                self.current_entries.append({
+                    "kind": "calc",
+                    "name": f"= {ans}",
+                    "comment": "Press Enter to copy result to clipboard",
+                    "value": ans,
+                    "icon": "accessories-calculator",
+                })
+        elif q.startswith(">") and len(q) > 1:
+            cmd = q[1:].strip()
+            self.current_entries.append({
+                "kind": "cmd",
+                "name": cmd,
+                "comment": "Run command in background",
+                "value": cmd,
+                "icon": "utilities-terminal",
+            })
+        else:
+            scored = []
+            for app in self.apps:
+                sc = fuzzy_score(q, app, self.history.get(app["id"], 0))
+                if sc >= 0:
+                    scored.append((sc, app["name"].lower(), app))
+            scored.sort(key=lambda x: (-x[0], x[1]))
+            for _, _, app in scored[:12]:
+                self.current_entries.append({"kind": "app", **app})
+
+        for idx, entry in enumerate(self.current_entries):
+            item = QListWidgetItem()
+            item.setSizeHint(QSize(530, 52))
+            self.list_widget.addItem(item)
+            row = M3AppRow(
+                entry["name"],
+                entry.get("comment", ""),
+                self.get_icon(entry.get("icon", "application-x-executable")),
+                self.pal,
+                selected=(idx == 0),
+            )
+            self.list_widget.setItemWidget(item, row)
+
+        if self.current_entries:
+            self.list_widget.setCurrentRow(0)
+
+        rows = min(max(len(self.current_entries), 1), 7)
+        target_h = 86 + rows * 55 + 10
+        self.setFixedHeight(target_h)
+        self.badge.setText(f"{len(self.current_entries)}" if q else "M3")
+
+    def _refresh_row_styles(self, current_row: int):
+        for i in range(self.list_widget.count()):
+            item = self.list_widget.item(i)
+            entry = self.current_entries[i] if i < len(self.current_entries) else None
+            if entry:
+                row = M3AppRow(
+                    entry["name"],
+                    entry.get("comment", ""),
+                    self.get_icon(entry.get("icon", "application-x-executable")),
+                    self.pal,
+                    selected=(i == current_row),
+                )
+                self.list_widget.setItemWidget(item, row)
+
+    def launch_selected(self):
+        row = self.list_widget.currentRow()
+        if row < 0 or row >= len(self.current_entries):
+            return
+        entry = self.current_entries[row]
+        self.hide_launcher()
+
+        if entry["kind"] == "calc":
+            QApplication.clipboard().setText(entry["value"])
+            subprocess.Popen(["notify-send", "-a", "Impulse Launcher", "-t", "2000", "Copied", entry["value"]])
+        elif entry["kind"] == "cmd":
+            subprocess.Popen(["bash", "-lc", entry["value"]], start_new_session=True)
+        else:
+            app_id = entry["id"]
+            self.history[app_id] = self.history.get(app_id, 0) + 1
+            save_history(self.history)
+            cmd = clean_exec(entry["exec"])
+            if entry.get("terminal"):
+                cmd = ["konsole", "-e"] + cmd
+            try:
+                subprocess.Popen(cmd, start_new_session=True)
+            except Exception:
+                subprocess.Popen(["kioclient", "exec", app_id], start_new_session=True)
+
+    def show_launcher(self):
+        self.apply_theme()
+        self.icon_cache.clear()
+        self.apps = scan_desktop_apps()
+        self.input.clear()
+        self.update_results("")
+        screen = QApplication.primaryScreen().availableGeometry()
+        x = screen.x() + (screen.width() - self.width()) // 2
+        y = screen.y() + int(screen.height() * 0.16)
+        self.move(x, y)
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self.input.setFocus(Qt.ActiveWindowFocusReason)
+
+    def hide_launcher(self):
+        self.hide()
+
+    def toggle_launcher(self):
+        if self.isVisible():
+            self.hide_launcher()
+        else:
+            self.show_launcher()
+
+    def eventFilter(self, obj, event):
+        if obj is self.input and isinstance(event, QKeyEvent) and event.type() == QKeyEvent.KeyPress:
+            key = event.key()
+            mods = event.modifiers()
+            if key == Qt.Key_Escape:
+                self.hide_launcher()
+                return True
+            if key in (Qt.Key_Return, Qt.Key_Enter):
+                self.launch_selected()
+                return True
+            if key == Qt.Key_Down or (key == Qt.Key_J and mods == Qt.ControlModifier) or key == Qt.Key_Tab:
+                if self.list_widget.count() > 0:
+                    nxt = (self.list_widget.currentRow() + 1) % self.list_widget.count()
+                    self.list_widget.setCurrentRow(nxt)
+                return True
+            if key == Qt.Key_Up or (key == Qt.Key_K and mods == Qt.ControlModifier) or key == Qt.Key_Backtab:
+                if self.list_widget.count() > 0:
+                    prv = (self.list_widget.currentRow() - 1) % self.list_widget.count()
+                    self.list_widget.setCurrentRow(prv)
+                return True
+        return super().eventFilter(obj, event)
+
+    def changeEvent(self, event):
+        if event.type() == event.Type.ActivationChange and not self.isActiveWindow():
+            QTimer.singleShot(80, lambda: self.hide_launcher() if not self.isActiveWindow() else None)
+        super().changeEvent(event)
+
+
+def send_ipc(cmd: str) -> bool:
+    if not os.path.exists(SOCK_PATH):
+        return False
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(0.4)
+            s.connect(SOCK_PATH)
+            s.sendall(cmd.encode("utf-8"))
+        return True
+    except Exception:
+        return False
+
+
+def start_socket_server(bridge: SocketBridge):
+    if os.path.exists(SOCK_PATH):
+        try:
+            os.unlink(SOCK_PATH)
+        except OSError:
+            pass
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(SOCK_PATH)
+    srv.listen(5)
+
+    def loop():
+        while True:
+            try:
+                conn, _ = srv.accept()
+                data = conn.recv(64).decode("utf-8", errors="ignore").strip()
+                conn.close()
+                if data == "toggle":
+                    bridge.toggle_requested.emit()
+                elif data == "show":
+                    bridge.show_requested.emit()
+                elif data == "hide":
+                    bridge.hide_requested.emit()
+            except Exception:
+                break
+
+    t = threading.Thread(target=loop, daemon=True)
+    t.start()
+
+
+def main():
+    arg = sys.argv[1] if len(sys.argv) > 1 else "--toggle"
+    if arg in ("--toggle", "toggle"):
+        if send_ipc("toggle"):
+            return
+    elif arg in ("--show", "show"):
+        if send_ipc("show"):
+            return
+    elif arg in ("--hide", "hide"):
+        send_ipc("hide")
+        return
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "wayland")
+    app = QApplication(sys.argv)
+    app.setApplicationName("impulse-launcher")
+    app.setDesktopFileName("impulse-launcher")
+    app.setQuitOnLastWindowClosed(False)
+
+    bridge = SocketBridge()
+    win = ImpulseLauncher()
+    bridge.toggle_requested.connect(win.toggle_launcher)
+    bridge.show_requested.connect(win.show_launcher)
+    bridge.hide_requested.connect(win.hide_launcher)
+    start_socket_server(bridge)
+
+    if arg != "--daemon":
+        QTimer.singleShot(50, win.show_launcher)
+
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

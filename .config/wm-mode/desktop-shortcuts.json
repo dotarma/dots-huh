@@ -1,0 +1,165 @@
+{
+  "[\"kwin\", \"Window Quick Tile Left\", \"KWin\", \"Quick Tile Window to the Left\"]": [
+    285212690
+  ],
+  "[\"kwin\", \"Window Quick Tile Right\", \"KWin\", \"Quick Tile Window to the Right\"]": [
+    285212692
+  ],
+  "[\"kwin\", \"Window Quick Tile Top\", \"KWin\", \"Quick Tile Window to the Top\"]": [
+    285212691
+  ],
+  "[\"kwin\", \"Window Quick Tile Bottom\", \"KWin\", \"Quick Tile Window to the Bottom\"]": [
+    285212693
+  ],
+  "[\"plasmashell\", \"activate task manager entry 1\", \"plasmashell\", \"Activate Task Manager Entry 1\"]": [
+    268435505
+  ],
+  "[\"plasmashell\", \"activate task manager entry 2\", \"plasmashell\", \"Activate Task Manager Entry 2\"]": [
+    268435506
+  ],
+  "[\"plasmashell\", \"activate task manager entry 3\", \"plasmashell\", \"Activate Task Manager Entry 3\"]": [
+    268435507
+  ],
+  "[\"plasmashell\", \"activate task manager entry 4\", \"plasmashell\", \"Activate Task Manager Entry 4\"]": [
+    268435508
+  ],
+  "[\"plasmashell\", \"activate task manager entry 5\", \"plasmashell\", \"Activate Task Manager Entry 5\"]": [
+    268435509
+  ],
+  "[\"plasmashell\", \"activate task manager entry 6\", \"plasmashell\", \"Activate Task Manager Entry 6\"]": [
+    268435510
+  ],
+  "[\"plasmashell\", \"activate task manager entry 7\", \"plasmashell\", \"Activate Task Manager Entry 7\"]": [
+    268435511
+  ],
+  "[\"plasmashell\", \"activate task manager entry 8\", \"plasmashell\", \"Activate Task Manager Entry 8\"]": [
+    268435512
+  ],
+  "[\"plasmashell\", \"activate task manager entry 9\", \"plasmashell\", \"Activate Task Manager Entry 9\"]": [
+    268435513
+  ],
+  "[\"plasmashell\", \"activate task manager entry 10\", \"plasmashell\", \"Activate Task Manager Entry 10\"]": [],
+  "[\"kwin\", \"Window Close\", \"KWin\", \"Close Window\"]": [
+    150994995
+  ],
+  "[\"kwin\", \"Kill Window\", \"KWin\", \"Kill Window\"]": [
+    352321536
+  ],
+  "[\"kwin\", \"Window Maximize\", \"KWin\", \"Maximize Window\"]": [
+    285212694
+  ],
+  "[\"kwin\", \"Window Fullscreen\", \"KWin\", \"Make Window Fullscreen\"]": [],
+  "[\"kwin\", \"Window On All Desktops\", \"KWin\", \"Keep Window on All Desktops\"]": [],
+  "[\"kwin\", \"Overview\", \"KWin\", \"Toggle Overview\"]": [
+    268435543
+  ],
+  "[\"kwin\", \"Switch to Desktop 1\", \"KWin\", \"Switch to Desktop 1\"]": [
+    83886128,
+    285212720
+  ],
+  "[\"kwin\", \"Switch to Desktop 2\", \"KWin\", \"Switch to Desktop 2\"]": [
+    83886129,
+    285212721
+  ],
+  "[\"kwin\", \"Switch to Desktop 3\", \"KWin\", \"Switch to Desktop 3\"]": [
+    83886130,
+    285212722
+  ],
+  "[\"kwin\", \"Switch to Desktop 4\", \"KWin\", \"Switch to Desktop 4\"]": [
+    285212723,
+    83886131
+  ],
+  "[\"kwin\", \"Switch to Desktop 5\", \"KWin\", \"Switch to Desktop 5\"]": [],
+  "[\"kwin\", \"Switch to Desktop 6\", \"KWin\", \"Switch to Desktop 6\"]": [],
+  "[\"kwin\", \"Switch to Desktop 7\", \"KWin\", \"Switch to Desktop 7\"]": [],
+  "[\"kwin\", \"Switch to Desktop 8\", \"KWin\", \"Switch to Desktop 8\"]": [],
+  "[\"kwin\", \"Switch to Desktop 9\", \"KWin\", \"Switch to Desktop 9\"]": [],
+  "[\"kwin\", \"Switch to Desktop 10\", \"KWin\", \"Switch to Desktop 10\"]": [],
+  "[\"kwin\", \"Window to Desktop 1\", \"KWin\", \"Window to Desktop 1\"]": [],
+  "[\"kwin\", \"Window to Desktop 2\", \"KWin\", \"Window to Desktop 2\"]": [],
+  "[\"kwin\", \"Window to Desktop 3\", \"KWin\", \"Window to Desktop 3\"]": [],
+  "[\"kwin\", \"Window to Desktop 4\", \"KWin\", \"Window to Desktop 4\"]": [],
+  "[\"kwin\", \"Window to Desktop 5\", \"KWin\", \"Window to Desktop 5\"]": [],
+  "[\"kwin\", \"Window to Desktop 6\", \"KWin\", \"Window to Desktop 6\"]": [],
+  "[\"kwin\", \"Window to Desktop 7\", \"KWin\", \"Window to Desktop 7\"]": [],
+  "[\"kwin\", \"Window to Desktop 8\", \"KWin\", \"Window to Desktop 8\"]": [],
+  "[\"kwin\", \"Window to Desktop 9\", \"KWin\", \"Window to Desktop 9\"]": [],
+  "[\"kwin\", \"Window to Desktop 10\", \"KWin\", \"Window to Desktop 10\"]": [],
+  "[\"kwin\", \"Switch One Desktop to the Left\", \"KWin\", \"Switch One Desktop to the Left\"]": [
+    352321554
+  ],
+  "[\"kwin\", \"Switch One Desktop to the Right\", \"KWin\", \"Switch One Desktop to the Right\"]": [
+    352321556
+  ],
+  "[\"kwin\", \"Window One Desktop to the Left\", \"KWin\", \"Window One Desktop to the Left\"]": [
+    385875986
+  ],
+  "[\"kwin\", \"Window One Desktop to the Right\", \"KWin\", \"Window One Desktop to the Right\"]": [
+    385875988
+  ],
+  "[\"kwin\", \"view_zoom_in\", \"KWin\", \"Zoom In\"]": [
+    268435517,
+    268435499
+  ],
+  "[\"kwin\", \"view_zoom_out\", \"KWin\", \"Zoom Out\"]": [
+    268435501
+  ],
+  "[\"ksmserver\", \"Lock Session\", \"Session Management\", \"Lock Session\"]": [
+    268435532,
+    16777402
+  ],
+  "[\"plasmashell\", \"show-on-mouse-pos\", \"plasmashell\", \"Show Clipboard Items at Mouse Position\"]": [
+    268435542
+  ],
+  "[\"org.kde.plasma.emojier.desktop\", \"_launch\", \"Emoji Selector\", \"Emoji Selector\"]": [
+    268435502,
+    503316512
+  ],
+  "[\"org.kde.spectacle.desktop\", \"RectangularRegionScreenShot\", \"Spectacle\", \"Capture Rectangular Region\"]": [
+    318767113
+  ],
+  "[\"org.kde.spectacle.desktop\", \"RecordRegion\", \"Spectacle\", \"Start/Stop Region Recording\"]": [
+    268435538,
+    301989970
+  ],
+  "[\"mediacontrol\", \"playpausemedia\", \"Media Controller\", \"Play/Pause media playback\"]": [
+    16777344
+  ],
+  "[\"mediacontrol\", \"nextmedia\", \"Media Controller\", \"Media playback next\"]": [
+    16777347
+  ],
+  "[\"mediacontrol\", \"previousmedia\", \"Media Controller\", \"Media playback previous\"]": [
+    16777346
+  ],
+  "[\"kmix\", \"mute\", \"Audio Volume\", \"Mute\"]": [
+    16777329
+  ],
+  "[\"kmix\", \"mic_mute\", \"Audio Volume\", \"Mute Microphone\"]": [
+    16777491,
+    285212785
+  ],
+  "[\"org.kde.konsole.desktop\", \"_launch\", \"Konsole\", \"Konsole\"]": [
+    201326676
+  ],
+  "[\"org.kde.dolphin.desktop\", \"_launch\", \"Dolphin\", \"Dolphin\"]": [
+    268435525
+  ],
+  "[\"helium.desktop\", \"_launch\", \"Helium\", \"Helium\"]": [],
+  "[\"org.kde.kate.desktop\", \"_launch\", \"Kate\", \"Kate\"]": [],
+  "[\"systemsettings.desktop\", \"_launch\", \"System Settings\", \"System Settings\"]": [
+    16777457,
+    268435529
+  ],
+  "[\"org.kde.plasma-systemmonitor.desktop\", \"_launch\", \"System Monitor\", \"System Monitor\"]": [
+    285212672
+  ],
+  "[\"org.kde.krunner.desktop\", \"_launch\", \"KRunner\", \"KRunner\"]": [
+    16777362,
+    134217760,
+    150994993
+  ],
+  "[\"org.kde.kscreen.desktop\", \"ShowOSD\", \"Display Configuration\", \"Switch Display\"]": [
+    268435536,
+    16777425
+  ]
+}

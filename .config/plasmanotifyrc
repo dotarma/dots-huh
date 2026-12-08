@@ -1,0 +1,9 @@
+[Applications][com.ayugram.desktop]
+Seen=true
+
+[Applications][com.vysp3r.ProtonPlus]
+Seen=true
+
+[Notifications]
+PopupPosition=TopRight
+PopupTimeout=4000

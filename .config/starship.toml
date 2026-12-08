@@ -1,0 +1,78 @@
+# Rounded Pill Starship Prompt — high-contrast dark ink on dynamic Material You pills
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+
+format = """
+[╭─](bright-black)\
+[](purple)$os$username[](purple) \
+[](blue)$directory[](blue)\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$golang\
+$cmd_duration
+[╰─](bright-black)$character"""
+
+[os]
+disabled = false
+style = "bg:purple fg:#110e14 bold"
+
+[os.symbols]
+Fedora = " "
+Nobara = " "
+Linux = " "
+
+[username]
+show_always = true
+style_user = "bg:purple fg:#110e14 bold"
+style_root = "bg:red fg:#110e14 bold"
+format = '[$user]($style)'
+
+[directory]
+style = "bg:blue fg:#110e14 bold"
+format = "[󰉋 $path]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+
+[directory.substitutions]
+"Documents" = "󰈙 Docs"
+"Downloads" = " Downloads"
+"Music" = "󰝚 Music"
+"Pictures" = " Pictures"
+"Desktop" = "󰇄 Desktop"
+
+[git_branch]
+symbol = ""
+format = ' [](cyan)[$symbol $branch](bg:cyan fg:#110e14 bold)[](cyan)'
+
+[git_status]
+format = '([ \[](bright-black)[$all_status$ahead_behind](cyan bold)[\]](bright-black))'
+
+[python]
+symbol = ""
+format = ' [](black)[$symbol ($version )(\($virtualenv\))](bg:black fg:yellow bold)[](black)'
+
+[nodejs]
+symbol = ""
+format = ' [](black)[$symbol ($version)](bg:black fg:green bold)[](black)'
+
+[rust]
+symbol = ""
+format = ' [](black)[$symbol ($version)](bg:black fg:red bold)[](black)'
+
+[golang]
+symbol = ""
+format = ' [](black)[$symbol ($version)](bg:black fg:cyan bold)[](black)'
+
+[cmd_duration]
+min_time = 2000
+format = ' [](black)[󱎫 $duration](bg:black fg:white bold)[](black)'
+
+[character]
+success_symbol = '[❯](bold purple) '
+error_symbol = '[❯](bold red) '
+vimcmd_symbol = '[❮](bold green) '

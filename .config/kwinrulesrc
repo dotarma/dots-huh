@@ -1,0 +1,51 @@
+[General]
+Order={a1b2c3d4-1111-4000-8000-000000000001},{a1b2c3d4-2222-4000-8000-000000000002},{a1b2c3d4-3333-4000-8000-000000000003},{a1b2c3d4-4444-4000-8000-000000000004}
+
+[{a1b2c3d4-1111-4000-8000-000000000001}]
+Description=Frosted Glass (KDE Apps)
+opacityactive=93
+opacityactiverule=2
+opacityinactive=89
+opacityinactiverule=2
+types=1
+wmclass=org.kde.dolphin|systemsettings|org.kde.kate|org.kde.discover|org.kde.ark|org.kde.kcalc
+wmclasscomplete=false
+wmclassmatch=3
+
+[{a1b2c3d4-2222-4000-8000-000000000002}]
+Description=Frosted Glass (Chat & Music)
+opacityactive=94
+opacityactiverule=2
+opacityinactive=90
+opacityinactiverule=2
+types=1
+wmclass=com.ayugram.desktop|ayugram-desktop|spotify|discord|discorddevelopment
+wmclasscomplete=false
+wmclassmatch=3
+
+[{a1b2c3d4-3333-4000-8000-000000000003}]
+Description=Impulse Material 3 Launcher
+above=true
+aboverule=2
+decorationpolicy=none
+decorationpolicyrule=2
+placement=5
+placementrule=2
+skippager=true
+skippagerrule=2
+skiptaskbar=true
+skiptaskbarrule=2
+wmclass=impulse-launcher
+wmclasscomplete=false
+wmclassmatch=1
+
+[{a1b2c3d4-4444-4000-8000-000000000004}]
+Description=Force Unrestricted Resize (Hyprland Style)
+ignoregeometry=true
+ignoregeometryrule=2
+maxsize=32767,32767
+maxsizerule=2
+minsize=1,1
+minsizerule=2
+types=1
+wmclassmatch=0

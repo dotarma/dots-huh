@@ -1,0 +1,13 @@
+[Unit]
+Description=KDE Material You Colors Daemon
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/kde-material-you-colors
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=plasma-workspace.target

@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Custom Menu Focus Guard"
+            }
+        ],
+        "Description": "Temporarily disables Focus-Follows-Mouse while Start Menu (Kickoff), KRunner, or Impulse Launcher is open",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows",
+        "Id": "menu-focus-guard",
+        "License": "GPL-3.0",
+        "Name": "Menu Focus Guard",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}
