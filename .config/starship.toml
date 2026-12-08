@@ -1,4 +1,3 @@
-# Rounded Pill Starship Prompt — high-contrast dark ink on dynamic Material You pills
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = true
