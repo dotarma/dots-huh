@@ -2,10 +2,13 @@
 LookAndFeelSet=org.kde.breezedark.desktop
 
 [Style]
+AnimationsDuration=160
+AnimationsEnabled=true
 DockWidgetDrawFrame=false
 FrameCornerRadius=FCR_DerivedFromWindow
 MenuOpacity=85
 SidePanelDrawFrame=false
+StackedWidgetTransitionsEnabled=true
 
 [TitleBarOpacity]
 ActiveTitleBarOpacity=85
@@ -34,4 +37,3 @@ WindowOutlineCustomColorOpacityInactive=100
 WindowOutlineStyleActive=WindowOutlineNone
 WindowOutlineStyleInactive=WindowOutlineNone
 WindowOutlineThickness=0
-

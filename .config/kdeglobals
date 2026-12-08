@@ -146,6 +146,7 @@ toolBarFont=Nunito,10,-1,5,400,0,0,0,0,0
 Theme=Plasma-Accent
 
 [KDE]
+AnimationDurationFactor=1.1
 LookAndFeelPackage=org.kde.breezedark.desktop
 contrast=4
 frameContrast=0.2
@@ -179,4 +180,3 @@ activeForeground=240,224,245
 inactiveBackground=72,51,85
 inactiveBlend=161,169,177
 inactiveForeground=207,182,222
-
