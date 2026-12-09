@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Toggle Tiling / Desktop Mode
-Comment=Switch between KDE Floating Desktop and Hyprland illogical-impulse Tiling Mode (Krohnkite)
-Exec=/home/arma/.local/bin/wm-mode toggle
-Icon=preferences-system-windows-move
-Categories=Utility;System;
-Terminal=false
-StartupNotify=false

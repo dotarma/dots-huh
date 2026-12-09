@@ -80,6 +80,9 @@ plugin=org.kde.plasma.devicenotifier
 immutability=1
 plugin=org.kde.plasma.networkmanagement
 
+[Containments][110][Applets][111][Applets][124][Configuration][General]
+currentDetailsTab=details
+
 [Containments][110][Applets][111][Applets][125]
 immutability=1
 plugin=org.kde.plasma.clipboard
@@ -142,7 +145,7 @@ globalSettings={"panel":{"normal":{"enabled":true,"blurBehind":true,"backgroundC
 hideWidget=true
 isEnabled=true
 lastPreset=/home/arma/.config/panel-colorizer/presets/Frosted Glass Material You
-panelWidgets=[{"id":111,"name":"org.kde.plasma.systemtray","title":"System Tray","icon":"preferences-desktop-notification","inTray":false},{"id":127,"name":"org.kde.plasma.digitalclock","title":"Digital Clock","icon":"preferences-system-time","inTray":false},{"id":129,"name":"luisbocanegra.panel.colorizer","title":"Panel colorizer","icon":"desktop","inTray":false},{"id":-1,"name":"AyuGramDesktop","title":"AyuGramDesktop","icon":"com.ayugram.desktop-attention-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.clipboard","title":"Clipboard","icon":"klipper-symbolic","inTray":true},{"id":-1,"name":"Fcitx","title":"Input Method","icon":"input-keyboard-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.mediacontroller","title":"Media Player","icon":"media-playback-playing-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.volume","title":"Audio Volume","icon":"audio-volume-high-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.brightness","title":"Brightness & Color","icon":"brightness-high-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.networkmanagement","title":"Networks","icon":"network-wired-activated-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.battery","title":"Power & Battery","icon":"battery-full-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.systemtray.expand","title":"Show hidden icons","icon":"arrow-down","inTray":true}]
+panelWidgets=[{"id":111,"name":"org.kde.plasma.systemtray","title":"System Tray","icon":"preferences-desktop-notification","inTray":false},{"id":127,"name":"org.kde.plasma.digitalclock","title":"Digital Clock","icon":"preferences-system-time","inTray":false},{"id":129,"name":"luisbocanegra.panel.colorizer","title":"Panel colorizer","icon":"desktop","inTray":false},{"id":-1,"name":"AyuGramDesktop","title":"AyuGramDesktop","icon":"com.ayugram.desktop-attention-symbolic","inTray":true},{"id":-1,"name":"Motrix_status_icon_1","title":"Motrix","icon":"","inTray":true},{"id":-1,"name":"org.kde.plasma.clipboard","title":"Clipboard","icon":"klipper-symbolic","inTray":true},{"id":-1,"name":"Fcitx","title":"Input Method","icon":"input-keyboard-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.mediacontroller","title":"Media Player","icon":"media-playback-playing-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.volume","title":"Audio Volume","icon":"audio-volume-muted-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.brightness","title":"Brightness & Color","icon":"brightness-high-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.devicenotifier","title":"Disks & Devices","icon":"multimedia-player-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.networkmanagement","title":"Networks","icon":"network-wired-activated-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.battery","title":"Power & Battery","icon":"battery-full-symbolic","inTray":true},{"id":-1,"name":"org.kde.plasma.systemtray.expand","title":"Show hidden icons","icon":"arrow-down","inTray":true}]
 
 [Containments][110][General]
 AppletOrder=111;127;129
@@ -192,15 +195,7 @@ globalSettings={"panel":{"normal":{"enabled":true,"blurBehind":true,"backgroundC
 hideWidget=true
 isEnabled=true
 lastPreset=/home/arma/.config/panel-colorizer/presets/Frosted Glass Material You
-panelWidgets=[{"id":82,"name":"org.kde.plasma.kickoff","title":"Application Launcher","icon":"start-here-kde-symbolic","inTray":false},{"id":134,"name":"org.arma.impulse.workspaces","title":"Material 3 Workspaces (1–10)","icon":"preferences-desktop-virtual","inTray":false},{"id":84,"name":"org.kde.plasma.icontasks","title":"Icons-Only Task Manager","icon":"preferences-system-windows","inTray":false},{"id":108,"name":"luisbocanegra.panel.colorizer","title":"Panel colorizer","icon":"desktop","inTray":false}]
-
-[Containments][81][Applets][134]
-immutability=1
-plugin=org.arma.impulse.workspaces
-
-[Containments][81][Applets][134][Configuration][ConfigDialog]
-DialogHeight=630
-DialogWidth=810
+panelWidgets=[{"id":82,"name":"org.kde.plasma.kickoff","title":"Application Launcher","icon":"start-here-kde-symbolic","inTray":false},{"id":84,"name":"org.kde.plasma.icontasks","title":"Icons-Only Task Manager","icon":"preferences-system-windows","inTray":false},{"id":108,"name":"luisbocanegra.panel.colorizer","title":"Panel colorizer","icon":"desktop","inTray":false}]
 
 [Containments][81][Applets][82]
 immutability=1
@@ -226,7 +221,7 @@ fill=false
 launchers=applications:systemsettings.desktop,preferred://filemanager,preferred://browser,applications:com.spotify.Client.desktop,file:///home/arma/discord-phoenix/bin/DiscordDevelopment,applications:com.ayugram.desktop.desktop,applications:org.kde.konsole.desktop
 
 [Containments][81][General]
-AppletOrder=82;134;84;108
+AppletOrder=82;84;108
 
 [ScreenMapping]
 itemsOnDisabledScreens=
