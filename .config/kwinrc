@@ -63,7 +63,7 @@ maximizeEnabled=false
 scaleEnabled=true
 sheetEnabled=true
 squashEnabled=true
-tileseditorEnabled=false
+tileseditorEnabled=true
 translucencyEnabled=true
 wobblywindowsEnabled=false
 
@@ -85,11 +85,14 @@ Squircleness=0.25
 [TabBox]
 LayoutName=thumbnail_grid
 
+[Tiling][3125d862-303a-4498-991c-c86bc61c0a9a][9b765e3e-8e1c-47e4-8c03-e2fdaef1feeb]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
 [Wayland]
 InputMethod[$e]=/usr/share/applications/fcitx5-wayland-launcher.desktop
 
 [Windows]
-ElectricBorderTiling=false
 FocusPolicy=ClickToFocus
 
 [Xwayland]
